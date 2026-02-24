@@ -1,9 +1,9 @@
-import React, { Suspense, useRef, useEffect, useState, useMemo } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Sphere, MeshDistortMaterial } from '@react-three/drei';
+import React, { useRef, useEffect, useState } from 'react';
+
 import { motion, useInView, useMotionValue, useTransform, animate, useScroll, useSpring, AnimatePresence } from 'framer-motion';
-import { Menu, X, ArrowUpRight, Twitter, Disc, Send } from 'lucide-react';
-import * as THREE from 'three';
+import { Menu, X, ArrowUpRight, Disc, Send } from 'lucide-react';
+import heroVideo from './Assets/hf_20260224_171940_759869a7-fac5-4eff-a8bc-244f4e0de3e9.mp4';
+
 
 // --- Types ---
 
@@ -27,6 +27,18 @@ interface TeamMember {
     telegram?: string;
   };
 }
+
+const XLogo = ({ size = 24, className = "" }: { size?: number, className?: string }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className}
+  >
+    <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932L18.901 1.153zM17.61 20.644h2.039L6.486 3.24H4.298L17.61 20.644z" />
+  </svg>
+);
 
 // --- Data ---
 
@@ -55,36 +67,36 @@ const processSteps: ProcessStep[] = [
 ];
 
 const team: TeamMember[] = [
-  { 
-    name: "Zamir", 
-    role: "The Operational Ninja", 
+  {
+    name: "Zamir",
+    role: "The Operational Ninja",
     description: "Engineer, private equity guru, and master of keeping things running smoothly. Zamster’s got your back.",
     socials: { twitter: "https://x.com/HiddenBiderr", telegram: "https://t.me/zamster100" }
   },
-  { 
-    name: "Kolz", 
-    role: "The Social Overlord", 
+  {
+    name: "Kolz",
+    role: "The Social Overlord",
     description: "Co-founder, social media genius, and creative madman. Kolz turns connections into magic and runs on pure hustle.",
     socials: { twitter: "https://x.com/Kolzinweb3", telegram: "https://t.me/kolzofficial2" }
   },
-  { 
-    name: "Dave", 
-    role: "The Beast Mode Executor", 
+  {
+    name: "Dave",
+    role: "The Beast Mode Executor",
     description: "Fast, relentless, and built for KOL chaos. Dave’s the guy who doesn’t stop until the job is done—preferably yesterday."
   },
-  { 
-    name: "Marina", 
-    role: "The Multitasking Machine", 
+  {
+    name: "Marina",
+    role: "The Multitasking Machine",
     description: "Need something done? Throw it at Marina. She’ll handle it with grace and probably finish it before you even blink."
   },
-  { 
-    name: "Lyuben", 
-    role: "The Spreadsheet Sorcerer", 
+  {
+    name: "Lyuben",
+    role: "The Spreadsheet Sorcerer",
     description: "Luben is basically Excel’s best friend. If it’s not detailed, it’s not done right—he’s all about KOL precision."
   },
-  { 
-    name: "Ainz", 
-    role: "The Community Whisperer", 
+  {
+    name: "Ainz",
+    role: "The Community Whisperer",
     description: "Ainz keeps our community engaged and vibing. If you’ve got a question, he’s already got the answer and a meme to go with it."
   },
 ];
@@ -137,38 +149,7 @@ const CustomCursor = () => {
   );
 };
 
-// --- Existing 3D Component ---
 
-const AnimatedSphere = () => {
-  const sphereRef = useRef<THREE.Mesh>(null);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  return (
-    <Sphere 
-      visible 
-      args={[1, 100, 200]} 
-      scale={isMobile ? 1.8 : 3.2} 
-      position={isMobile ? [1.5, 0, -2] : [4.5, 0, -3]} 
-      ref={sphereRef}
-    >
-      <MeshDistortMaterial
-        color="#ff8800"
-        attach="material"
-        distort={0.4} 
-        speed={1.5} 
-        roughness={0.2}
-        metalness={0.8}
-      />
-    </Sphere>
-  );
-};
 
 // --- Rotating Text Component ---
 
@@ -230,7 +211,7 @@ const Navbar = () => {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 md:px-12 backdrop-blur-md bg-black/50 border-b border-white/5">
       <div onClick={scrollToTop} className="text-2xl font-bold font-display tracking-tighter cursor-pointer">THRIV3</div>
-      
+
       {/* Desktop Menu */}
       <div className="hidden md:flex gap-8 text-sm font-medium text-gray-400 uppercase tracking-widest">
         <a href="#services" onClick={(e) => scrollToSection(e, 'services')} className="hover:text-white transition-colors">Services</a>
@@ -272,30 +253,18 @@ const Hero = () => {
   return (
     <section ref={targetRef} className="sticky top-0 h-screen w-full overflow-hidden bg-black z-0">
       <motion.div style={{ opacity, y, scale }} className="relative w-full h-full">
-        {/* 3D Background */}
-        <div className="absolute inset-0 z-0">
-          <Canvas>
-            <Suspense fallback={null}>
-              {/* @ts-ignore */}
-              <ambientLight intensity={0.8} />
-              {/* @ts-ignore */}
-              <directionalLight position={[10, 10, 5]} intensity={1.5} />
-              {/* @ts-ignore */}
-              <pointLight position={[-10, -10, -10]} intensity={1} color="#ff8800" />
-              <AnimatedSphere />
-              <OrbitControls 
-                enableZoom={false} 
-                enablePan={false} 
-                enableRotate={false}
-                autoRotate={false}
-              />
-            </Suspense>
-          </Canvas>
-        </div>
-
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover z-0 opacity-90 shadow-inner"
+        >
+          <source src={heroVideo} type="video/mp4" />
+        </video>
         <div className="relative z-10 container mx-auto px-6 md:px-12 pt-12 md:pt-20 pointer-events-none h-full">
           <div className="flex flex-col justify-center h-full max-w-[90vw]">
-            
+
             {/* Box 1: Large THRIV3 Logo */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -309,7 +278,7 @@ const Hero = () => {
             </motion.div>
 
             {/* Box 2: Rotating Orange Text */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.8, ease: "easeOut" }}
@@ -319,7 +288,7 @@ const Hero = () => {
             </motion.div>
 
             {/* Box 3: Description */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.4, duration: 0.8 }}
@@ -332,7 +301,7 @@ const Hero = () => {
 
           </div>
         </div>
-        
+
         <div className="absolute bottom-10 left-6 md:left-12 flex gap-4 z-20">
           <Disc className="animate-spin-slow text-gray-600" size={24} />
           <span className="text-xs uppercase tracking-widest text-gray-500">Scroll to explore</span>
@@ -342,60 +311,60 @@ const Hero = () => {
   );
 };
 
-const DesktopServiceItem: React.FC<{ 
-  service: Service, 
-  isActive: boolean, 
-  onClick: () => void 
-}> = ({ 
-  service, 
-  isActive, 
-  onClick 
+const DesktopServiceItem: React.FC<{
+  service: Service,
+  isActive: boolean,
+  onClick: () => void
+}> = ({
+  service,
+  isActive,
+  onClick
 }) => {
-  return (
-    <motion.div
-      layout
-      onClick={onClick}
-      initial={{ flex: 1 }}
-      animate={{ flex: isActive ? 3 : 1 }}
-      transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="relative p-8 bg-black hover:bg-white/5 transition-colors cursor-pointer overflow-hidden min-h-[320px] flex flex-col justify-between group"
-    >
-      <div>
-        <motion.h3 
-          layout="position" 
-          className={`text-2xl font-display font-bold uppercase mb-4 leading-none tracking-tight transition-colors ${isActive ? 'text-orange-500' : 'group-hover:text-white text-white'}`}
-        >
-          {service.title}
-        </motion.h3>
-        
-        <AnimatePresence>
-          {isActive && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden"
-            >
-              <p className="text-gray-400 text-sm leading-relaxed pt-2 pb-4">
-                {service.description}
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+    return (
+      <motion.div
+        layout
+        onClick={onClick}
+        initial={{ flex: 1 }}
+        animate={{ flex: isActive ? 3 : 1 }}
+        transition={{ duration: 0.4, ease: "easeInOut" }}
+        className="relative p-8 bg-black hover:bg-white/5 transition-colors cursor-pointer overflow-hidden min-h-[320px] flex flex-col justify-between group"
+      >
+        <div>
+          <motion.h3
+            layout="position"
+            className={`text-2xl font-display font-bold uppercase mb-4 leading-none tracking-tight transition-colors ${isActive ? 'text-orange-500' : 'group-hover:text-white text-white'}`}
+          >
+            {service.title}
+          </motion.h3>
 
-      <div className="mt-4 flex justify-end">
-         <motion.div 
+          <AnimatePresence>
+            {isActive && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <p className="text-gray-400 text-sm leading-relaxed pt-2 pb-4">
+                  {service.description}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="mt-4 flex justify-end">
+          <motion.div
             animate={{ rotate: isActive ? 45 : 0 }}
             transition={{ duration: 0.3 }}
             className={`transition-opacity ${isActive ? 'opacity-100 text-orange-500' : 'opacity-50 group-hover:opacity-100 text-white'}`}
-         >
-           <ArrowUpRight size={24} />
-         </motion.div>
-      </div>
-    </motion.div>
-  );
-};
+          >
+            <ArrowUpRight size={24} />
+          </motion.div>
+        </div>
+      </motion.div>
+    );
+  };
 
 const MobileServiceItem: React.FC<{
   service: Service,
@@ -406,42 +375,42 @@ const MobileServiceItem: React.FC<{
   isActive,
   onClick
 }) => {
-   return (
-    <motion.div
-      layout
-      onClick={onClick}
-      className="bg-black p-8 cursor-pointer hover:bg-white/5 transition-colors flex flex-col justify-between min-h-[200px]"
-    >
-      <div>
-        <h3 className={`text-2xl font-display font-bold uppercase mb-4 leading-none tracking-tight ${isActive ? 'text-orange-500' : 'text-white'}`}>
-          {service.title}
-        </h3>
-        <AnimatePresence>
-          {isActive && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden"
-            >
-              <p className="text-gray-400 text-sm leading-relaxed pt-2">
-                {service.description}
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-      <div className="mt-4 flex justify-end">
-         <motion.div 
+    return (
+      <motion.div
+        layout
+        onClick={onClick}
+        className="bg-black p-8 cursor-pointer hover:bg-white/5 transition-colors flex flex-col justify-between min-h-[200px]"
+      >
+        <div>
+          <h3 className={`text-2xl font-display font-bold uppercase mb-4 leading-none tracking-tight ${isActive ? 'text-orange-500' : 'text-white'}`}>
+            {service.title}
+          </h3>
+          <AnimatePresence>
+            {isActive && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <p className="text-gray-400 text-sm leading-relaxed pt-2">
+                  {service.description}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+        <div className="mt-4 flex justify-end">
+          <motion.div
             animate={{ rotate: isActive ? 45 : 0 }}
             className={isActive ? 'text-orange-500' : 'text-white'}
-         >
-           <ArrowUpRight size={20} />
-         </motion.div>
-      </div>
-    </motion.div>
-   )
-}
+          >
+            <ArrowUpRight size={20} />
+          </motion.div>
+        </div>
+      </motion.div>
+    )
+  }
 
 const Services = () => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -454,46 +423,46 @@ const Services = () => {
     <section id="services" className="py-24 bg-black border-t border-white/10 relative z-10 shadow-[0_-50px_100px_-20px_rgba(0,0,0,0.8)]">
       <div className="container mx-auto px-6 md:px-12">
         <h2 className="text-sm font-bold uppercase tracking-widest text-gray-500 mb-16">Services</h2>
-        
+
         {/* Desktop Layout (lg+) */}
         <div className="hidden lg:flex flex-col gap-px bg-white/10 border border-white/10">
-           {/* Row 1 */}
-           <div className="flex gap-px bg-white/10">
-              {services.slice(0, 4).map((s, i) => (
-                 <DesktopServiceItem 
-                    key={i} 
-                    service={s} 
-                    isActive={activeIndex === i} 
-                    onClick={() => handleToggle(i)}
-                 />
-              ))}
-           </div>
-           {/* Row 2 */}
-           <div className="flex gap-px bg-white/10">
-              {services.slice(4, 8).map((s, i) => {
-                 const index = i + 4;
-                 return (
-                    <DesktopServiceItem 
-                        key={index} 
-                        service={s} 
-                        isActive={activeIndex === index} 
-                        onClick={() => handleToggle(index)}
-                    />
-                 )
-              })}
-           </div>
+          {/* Row 1 */}
+          <div className="flex gap-px bg-white/10">
+            {services.slice(0, 4).map((s, i) => (
+              <DesktopServiceItem
+                key={i}
+                service={s}
+                isActive={activeIndex === i}
+                onClick={() => handleToggle(i)}
+              />
+            ))}
+          </div>
+          {/* Row 2 */}
+          <div className="flex gap-px bg-white/10">
+            {services.slice(4, 8).map((s, i) => {
+              const index = i + 4;
+              return (
+                <DesktopServiceItem
+                  key={index}
+                  service={s}
+                  isActive={activeIndex === index}
+                  onClick={() => handleToggle(index)}
+                />
+              )
+            })}
+          </div>
         </div>
 
         {/* Tablet/Mobile Layout (< lg) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/10 border border-white/10 lg:hidden">
-            {services.map((s, i) => (
-                <MobileServiceItem
-                    key={i}
-                    service={s}
-                    isActive={activeIndex === i}
-                    onClick={() => handleToggle(i)}
-                />
-            ))}
+          {services.map((s, i) => (
+            <MobileServiceItem
+              key={i}
+              service={s}
+              isActive={activeIndex === i}
+              onClick={() => handleToggle(i)}
+            />
+          ))}
         </div>
       </div>
     </section>
@@ -583,18 +552,18 @@ const Stats = () => {
   );
 };
 
-const LetterReveal = ({ 
-  text, 
-  className, 
-  startDelay = 0, 
-  speed = 0.015, 
-  trigger = true 
-}: { 
-  text: string, 
-  className?: string, 
-  startDelay?: number, 
-  speed?: number, 
-  trigger?: boolean 
+const LetterReveal = ({
+  text,
+  className,
+  startDelay = 0,
+  speed = 0.015,
+  trigger = true
+}: {
+  text: string,
+  className?: string,
+  startDelay?: number,
+  speed?: number,
+  trigger?: boolean
 }) => {
   return (
     <span className={className}>
@@ -697,8 +666,8 @@ const Mission = () => {
             ( go beyond the conventional )
           </span>
         </div>
-        
-        <ScrollRevealText 
+
+        <ScrollRevealText
           content="We believe every web3 project has a powerful vision, and our mission is to bring it to life — helping you stand out, scale faster, and leave a lasting impact in an evolving digital world."
           className="text-2xl md:text-4xl lg:text-5xl font-display font-medium leading-tight max-w-5xl mx-auto mb-12"
         />
@@ -722,80 +691,80 @@ const DesktopTeamItem: React.FC<{
   isActive,
   onClick
 }) => {
-  return (
-    <motion.div
-      layout
-      onClick={onClick}
-      initial={{ flex: 1 }}
-      animate={{ flex: isActive ? 3 : 1 }}
-      transition={{ duration: 0.4, ease: "easeInOut" }}
-      className="relative p-8 bg-black hover:bg-neutral-900 transition-colors cursor-pointer overflow-hidden min-h-[240px] flex flex-col justify-between group border-l border-white/10 first:border-l-0"
-    >
-      <motion.div layout="position" className="relative z-10">
-         <motion.div layout>
-           <h3 className={`text-3xl md:text-4xl font-display font-bold uppercase mb-2 transition-colors ${isActive ? 'text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500' : 'text-white'}`}>
-             {member.name}
-           </h3>
-           <p className="text-orange-500 text-xs font-bold uppercase tracking-[0.2em] mb-4">
-             {member.role}
-           </p>
-         </motion.div>
+    return (
+      <motion.div
+        layout
+        onClick={onClick}
+        initial={{ flex: 1 }}
+        animate={{ flex: isActive ? 3 : 1 }}
+        transition={{ duration: 0.4, ease: "easeInOut" }}
+        className="relative p-8 bg-black hover:bg-neutral-900 transition-colors cursor-pointer overflow-hidden min-h-[240px] flex flex-col justify-between group border-l border-white/10 first:border-l-0"
+      >
+        <motion.div layout="position" className="relative z-10">
+          <motion.div layout>
+            <h3 className={`text-3xl md:text-4xl font-display font-bold uppercase mb-2 transition-colors ${isActive ? 'text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500' : 'text-white'}`}>
+              {member.name}
+            </h3>
+            <p className="text-orange-500 text-xs font-bold uppercase tracking-[0.2em] mb-4">
+              {member.role}
+            </p>
+          </motion.div>
 
-        <AnimatePresence>
-          {isActive && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden"
-            >
-              <p className="text-gray-400 text-lg leading-relaxed mb-6">
-                {member.description}
-              </p>
-              
-              {member.socials && (
-                <div className="flex gap-4 pt-4 border-t border-white/10">
-                  {member.socials.twitter && (
-                    <a href={member.socials.twitter} target="_blank" rel="noopener noreferrer" className="p-3 border border-white/10 rounded-full hover:bg-white hover:text-black transition-all">
-                      <Twitter size={18} />
-                    </a>
-                  )}
-                  {member.socials.telegram && (
-                    <a href={member.socials.telegram} target="_blank" rel="noopener noreferrer" className="p-3 border border-white/10 rounded-full hover:bg-[#229ED9] hover:text-white hover:border-[#229ED9] transition-all">
-                      <Send size={18} />
-                    </a>
-                  )}
-                </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+          <AnimatePresence>
+            {isActive && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <p className="text-gray-400 text-lg leading-relaxed mb-6">
+                  {member.description}
+                </p>
 
-      <div className="mt-4 flex justify-end relative z-10">
-         <motion.div 
+                {member.socials && (
+                  <div className="flex gap-4 pt-4 border-t border-white/10">
+                    {member.socials.twitter && (
+                      <a href={member.socials.twitter} target="_blank" rel="noopener noreferrer" className="p-3 border border-white/10 rounded-full hover:bg-white hover:text-black transition-all">
+                        <XLogo size={18} />
+                      </a>
+                    )}
+                    {member.socials.telegram && (
+                      <a href={member.socials.telegram} target="_blank" rel="noopener noreferrer" className="p-3 border border-white/10 rounded-full hover:bg-[#229ED9] hover:text-white hover:border-[#229ED9] transition-all">
+                        <Send size={18} />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
+        <div className="mt-4 flex justify-end relative z-10">
+          <motion.div
             animate={{ rotate: isActive ? 45 : 0 }}
             transition={{ duration: 0.3 }}
             className={`transition-opacity ${isActive ? 'opacity-100 text-orange-500' : 'opacity-50 group-hover:opacity-100 text-white'}`}
-         >
-           <ArrowUpRight size={24} />
-         </motion.div>
-      </div>
+          >
+            <ArrowUpRight size={24} />
+          </motion.div>
+        </div>
 
-       {/* Decorative BG for Active State */}
-      <AnimatePresence>
-        {isActive && (
-            <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-neutral-900/50 pointer-events-none z-0"
+        {/* Decorative BG for Active State */}
+        <AnimatePresence>
+          {isActive && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-neutral-900/50 pointer-events-none z-0"
             />
-        )}
-      </AnimatePresence>
-    </motion.div>
-  );
-};
+          )}
+        </AnimatePresence>
+      </motion.div>
+    );
+  };
 
 const MobileTeamItem: React.FC<{
   member: TeamMember;
@@ -806,59 +775,59 @@ const MobileTeamItem: React.FC<{
   isActive,
   onClick
 }) => {
-   return (
-    <motion.div
-      layout
-      onClick={onClick}
-      className="bg-black p-8 cursor-pointer hover:bg-neutral-900 transition-colors flex flex-col justify-between border-b border-white/10 last:border-b-0"
-    >
-      <div>
-        <h3 className={`text-3xl font-display font-bold uppercase mb-2 ${isActive ? 'text-white' : 'text-white'}`}>
-          {member.name}
-        </h3>
-        <p className="text-orange-500 text-xs font-bold uppercase tracking-[0.2em] mb-4">
-             {member.role}
-        </p>
-        <AnimatePresence>
-          {isActive && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden"
-            >
-              <p className="text-gray-400 text-sm leading-relaxed pt-2 pb-6">
-                {member.description}
-              </p>
-               {member.socials && (
-                 <div className="flex gap-4 pt-4 border-t border-white/10">
-                  {member.socials.twitter && (
-                    <a href={member.socials.twitter} target="_blank" rel="noopener noreferrer" className="p-2 border border-white/10 rounded-full hover:bg-white hover:text-black transition-all">
-                       <Twitter size={16} />
-                    </a>
-                  )}
-                  {member.socials.telegram && (
-                    <a href={member.socials.telegram} target="_blank" rel="noopener noreferrer" className="p-2 border border-white/10 rounded-full hover:bg-[#229ED9] hover:text-white hover:border-[#229ED9] transition-all">
-                       <Send size={16} />
-                    </a>
-                  )}
-                </div>
-               )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-      <div className="mt-4 flex justify-end">
-         <motion.div 
+    return (
+      <motion.div
+        layout
+        onClick={onClick}
+        className="bg-black p-8 cursor-pointer hover:bg-neutral-900 transition-colors flex flex-col justify-between border-b border-white/10 last:border-b-0"
+      >
+        <div>
+          <h3 className={`text-3xl font-display font-bold uppercase mb-2 ${isActive ? 'text-white' : 'text-white'}`}>
+            {member.name}
+          </h3>
+          <p className="text-orange-500 text-xs font-bold uppercase tracking-[0.2em] mb-4">
+            {member.role}
+          </p>
+          <AnimatePresence>
+            {isActive && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <p className="text-gray-400 text-sm leading-relaxed pt-2 pb-6">
+                  {member.description}
+                </p>
+                {member.socials && (
+                  <div className="flex gap-4 pt-4 border-t border-white/10">
+                    {member.socials.twitter && (
+                      <a href={member.socials.twitter} target="_blank" rel="noopener noreferrer" className="p-2 border border-white/10 rounded-full hover:bg-white hover:text-black transition-all">
+                        <XLogo size={16} />
+                      </a>
+                    )}
+                    {member.socials.telegram && (
+                      <a href={member.socials.telegram} target="_blank" rel="noopener noreferrer" className="p-2 border border-white/10 rounded-full hover:bg-[#229ED9] hover:text-white hover:border-[#229ED9] transition-all">
+                        <Send size={16} />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+        <div className="mt-4 flex justify-end">
+          <motion.div
             animate={{ rotate: isActive ? 45 : 0 }}
             className={isActive ? 'text-orange-500' : 'text-white'}
-         >
-           <ArrowUpRight size={20} />
-         </motion.div>
-      </div>
-    </motion.div>
-   )
-}
+          >
+            <ArrowUpRight size={20} />
+          </motion.div>
+        </div>
+      </motion.div>
+    )
+  }
 
 const Team = () => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -881,44 +850,44 @@ const Team = () => {
             A collective of innovators, strategists, and creators building the future of Web3.
           </p>
         </div>
-        
+
         {/* Desktop View (Expandable Flex Rows) */}
         <div className="hidden lg:flex flex-col gap-px bg-white/10 border border-white/10">
-           {/* Row 1 */}
-           <div className="flex gap-px bg-white/10">
-             {team.slice(0, 3).map((member, i) => (
-                <DesktopTeamItem 
-                    key={i} 
-                    member={member} 
-                    isActive={activeIndex === i} 
-                    onClick={() => handleToggle(i)} 
+          {/* Row 1 */}
+          <div className="flex gap-px bg-white/10">
+            {team.slice(0, 3).map((member, i) => (
+              <DesktopTeamItem
+                key={i}
+                member={member}
+                isActive={activeIndex === i}
+                onClick={() => handleToggle(i)}
+              />
+            ))}
+          </div>
+          {/* Row 2 */}
+          <div className="flex gap-px bg-white/10">
+            {team.slice(3, 6).map((member, i) => {
+              const index = i + 3;
+              return (
+                <DesktopTeamItem
+                  key={index}
+                  member={member}
+                  isActive={activeIndex === index}
+                  onClick={() => handleToggle(index)}
                 />
-             ))}
-           </div>
-           {/* Row 2 */}
-           <div className="flex gap-px bg-white/10">
-             {team.slice(3, 6).map((member, i) => {
-                const index = i + 3;
-                return (
-                    <DesktopTeamItem 
-                        key={index} 
-                        member={member} 
-                        isActive={activeIndex === index} 
-                        onClick={() => handleToggle(index)} 
-                    />
-                )
-             })}
-           </div>
+              )
+            })}
+          </div>
         </div>
 
         {/* Mobile View (Stack/Accordion) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:hidden gap-px bg-white/10 border border-white/10">
           {team.map((member, i) => (
-             <MobileTeamItem 
-                key={i} 
-                member={member} 
-                isActive={activeIndex === i} 
-                onClick={() => handleToggle(i)} 
+            <MobileTeamItem
+              key={i}
+              member={member}
+              isActive={activeIndex === i}
+              onClick={() => handleToggle(i)}
             />
           ))}
         </div>
@@ -936,7 +905,7 @@ const Footer = () => {
           <h2 className="text-2xl font-display font-bold">THRIV3.</h2>
           <p className="text-xs text-gray-600 uppercase tracking-widest">© 2024 Thriv3 Agency</p>
         </div>
-        
+
         <div className="flex gap-6">
           <a href="https://t.me/zamster100" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-white transition-colors">
             <Send size={24} />
